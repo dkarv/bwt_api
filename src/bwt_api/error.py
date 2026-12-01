@@ -23,6 +23,7 @@ class BwtError(enum.Enum):
     INSUFFICIENT_REGENERATIV = 25
     STOP_WIRELESS_SENSOR = 26
     REGENERATIV_0 = 27
+    CLEANING = 31 # Last part of customer maintenance
     MAINTENANCE_CUSTOMER = 32
     INSPECTION_CUSTOMER = 33
     MAINTENANCE_SERVICE = 34
@@ -70,6 +71,10 @@ class BwtError(enum.Enum):
     def __hash__(self):
         return hash(self._value_)
 
+    def is_unknown(self) -> bool:
+        """True for the UNKNOWN fallback and for any unmapped error code."""
+        return self._name_.startswith("UNKNOWN")
+
     def is_fatal(self) -> bool:
         return self not in WARNING_CODES
 
@@ -79,6 +84,7 @@ WARNING_CODES = [
     BwtError.CONSTANT_FLOW,
     BwtError.LOW_PRESSURE,
     BwtError.INSUFFICIENT_REGENERATIV,
+    BwtError.CLEANING,
     BwtError.MAINTENANCE_CUSTOMER,
     BwtError.INSPECTION_CUSTOMER,
     BwtError.MAINTENANCE_SERVICE,
