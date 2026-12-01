@@ -306,6 +306,31 @@ def test_unknown_error_no_mutation():
     # Different unknown codes produce different instances
     assert err1 is not err2
 
+def test_is_unknown():
+    assert BwtError.UNKNOWN.is_unknown()
+    assert BwtError(29).is_unknown()
+    assert not BwtError.CLEANING.is_unknown()
+
+async def test_unknown_error_logs_warning(caplog):
+    with aioresponses() as mocked:
+        mocked.get("http://host:8080/api/GetCurrentData", status=200, body=current_json)
+        async with BwtApi("host", "code") as api:
+            await api.get_current_data()
+    assert "Unknown error in current data response 5,32,34,29" in caplog.text
+
+async def test_known_errors_do_not_log_warning(caplog):
+    with aioresponses() as mocked:
+        mocked.get("http://host:8080/api/GetCurrentData", status=200, body=current_json_empty_errors)
+        async with BwtApi("host", "code") as api:
+            await api.get_current_data()
+    assert "Unknown error" not in caplog.text
+
+def test_cleaning_error_is_warning():
+    err = BwtError(31)
+    assert err == BwtError.CLEANING
+    assert err.name == "CLEANING"
+    assert not err.is_fatal()
+
 async def test_smartdos_get_wifi_info():
     with aioresponses() as mocked:
         mocked.get(

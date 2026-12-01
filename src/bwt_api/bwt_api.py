@@ -68,7 +68,7 @@ class BwtApi:
         self._logger.debug("Fetching current data from %s", self._host)
         raw = await self.__get_data("GetCurrentData")
         errors = [BwtError(int(error)) for error in raw["ActiveErrorIDs"].split(",") if error]
-        if BwtError.UNKNOWN in errors:
+        if any(error.is_unknown() for error in errors):
             self._logger.warning("Unknown error in current data response %s", raw['ActiveErrorIDs'])
         perla_one = raw["CapacityColumn2_ml_dH"] == -1
 
